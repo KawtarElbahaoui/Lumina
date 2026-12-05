@@ -1,8 +1,33 @@
-.idea/
-node_modules/
+# ===== Secrets : ne jamais envoyer sur GitHub =====
 .env
-.env.*
-!.env.example
-target/
-dist/
-build/
+.env.local
+.env.*.local
+application-local.properties
+application-local.yml
+*.pem
+*.key
+
+# ===== Backend (Java / Maven) =====
+backend/target/
+*.class
+*.jar
+*.log
+hs_err_pid*
+
+# ===== Frontend (React / Node) =====
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+npm-debug.log*
+
+# ===== Fichiers envoyés par les patientes (documents, audio) =====
+uploads/
+storage/
+
+# ===== Éditeurs et système =====
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

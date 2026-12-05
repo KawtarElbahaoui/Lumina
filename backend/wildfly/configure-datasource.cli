@@ -1,0 +1,22 @@
+# ============================================================
+# Configuration de WildFly pour Lumina (a faire UNE SEULE FOIS par ordinateur)
+#
+# Avant : 1) telecharger le driver PostgreSQL (postgresql-42.x.x.jar) sur https://jdbc.postgresql.org
+#         2) modifier le chemin du .jar ci-dessous
+#         3) definir la variable d'environnement DB_PASSWORD (mot de passe de lumina_app)
+#            AVANT de demarrer WildFly, dans la meme fenetre de commande
+#         4) demarrer WildFly (standalone.bat), puis dans une autre fenetre :
+#            jboss-cli.bat --connect --file=C:/chemin/lumina/backend/wildfly/configure-datasource.cli
+# ============================================================
+
+# 1. Installer le driver PostgreSQL comme module WildFly  (MODIFIER LE CHEMIN)
+module add --name=org.postgresql --resources=C:/drivers/postgresql-42.7.15.jar --dependencies=javax.api,jakarta.transaction.api
+
+# 2. Declarer le driver
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql, driver-module-name=org.postgresql, driver-class-name=org.postgresql.Driver)
+
+# 3. Creer la datasource LuminaDS (equivalent de spring.datasource.*)
+data-source add --name=LuminaDS --jndi-name=java:jboss/datasources/LuminaDS --driver-name=postgresql --connection-url=jdbc:postgresql://localhost:5432/lumina --user-name=lumina_app --password=${env.DB_PASSWORD} --min-pool-size=2 --max-pool-size=10
+
+# 4. Tester la connexion (doit afficher "outcome" => "success")
+/subsystem=datasources/data-source=LuminaDS:test-connection-in-pool

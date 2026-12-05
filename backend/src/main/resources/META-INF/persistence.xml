@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="luminaPU" transaction-type="JTA">
+        <!-- Datasource creee sur WildFly (voir wildfly/configure-datasource.cli).
+             Equivalent de spring.datasource.* : l'URL, l'utilisateur et le mot de passe
+             ne sont PAS dans le projet, donc rien de secret sur GitHub. -->
+        <jta-data-source>java:jboss/datasources/LuminaDS</jta-data-source>
+
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <!-- Equivalent de spring.jpa.hibernate.ddl-auto=validate :
+                 la base est geree par les scripts SQL, pas par Hibernate -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+            <property name="hibernate.show_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>
