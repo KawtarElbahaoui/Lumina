@@ -1,5 +1,7 @@
 package com.lumina.backend.exception;
 
+import jakarta.json.JsonException;
+import jakarta.json.bind.JsonbException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -24,6 +26,9 @@ public class ErrorMapper implements ExceptionMapper<Exception> {
         } else if (e instanceof WebApplicationException web) {
             status = web.getResponse().getStatus();
             message = "Requete refusee";
+        } else if (jsonInvalide(e)) {
+            status = 400;
+            message = "JSON invalide (verifiez les noms de champs, les dates ISO et les types)";
         } else {
             LOG.log(Level.SEVERE, "Erreur non prevue", e);
         }
@@ -31,5 +36,18 @@ public class ErrorMapper implements ExceptionMapper<Exception> {
                 .type(MediaType.APPLICATION_JSON)
                 .entity(Map.of("status", status, "erreur", message))
                 .build();
+    }
+
+    /** Un corps JSON mal forme (date illisible, texte a la place d'un nombre...) est une erreur du client, pas du serveur. */
+    private static boolean jsonInvalide(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof JsonbException || t instanceof JsonException) {
+                return true;
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return false;
     }
 }

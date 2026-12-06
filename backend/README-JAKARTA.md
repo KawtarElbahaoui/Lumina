@@ -30,3 +30,6 @@ Autre methode : copier `target/lumina.war` dans `WILDFLY_HOME/standalone/deploym
 | Spring Data JpaRepository        | EntityManager (JPA)                          |
 | @Scheduled                       | @Schedule (EJB Timer)                        |
 | SecurityFilterChain              | filtre JAX-RS (ContainerRequestFilter), phase 2 |
+
+## Phase 3
+Modules Profil, Symptomes, Parcours, Rendez-vous, Tableau de bord : voir `README-PHASE3.md`.

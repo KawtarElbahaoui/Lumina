@@ -35,4 +35,4 @@ public class HealthResource {
                     .build();
         }
     }
-}
+}
