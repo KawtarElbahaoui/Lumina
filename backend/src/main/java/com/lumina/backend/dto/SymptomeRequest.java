@@ -26,6 +26,9 @@ public class SymptomeRequest {
     @Min(1) @Max(12)
     public Integer zoneCorporelleId;
 
+    /** Facultatif : true si le symptome dure encore (defaut : false = termine). */
+    public Boolean enCours;
+
     @Pattern(regexp = "manuel|carte_corporelle", message = "sourceSaisie : manuel ou carte_corporelle")
     public String sourceSaisie;
 }

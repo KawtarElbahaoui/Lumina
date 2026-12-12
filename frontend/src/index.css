@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", "Noto Sans Arabic", ui-sans-serif, sans-serif;
+
+  /* RUBAN ROSE : la couleur du cancer du sein, seule couleur d'accent de la marque (ancien violet : #6f4cf5 / #5b35e0) */
+  --color-brand-50: #fff0f7;
+  --color-brand-100: #ffdcec;
+  --color-brand-200: #ffb3d4;
+  --color-brand-300: #ff7db6;
+  --color-brand-400: #ff5599;
+  --color-brand-500: #ff2d87;
+  --color-brand-600: #e8157a;
+  --color-brand-700: #c40f64;
+  --color-brand-800: #353853;
+  --color-brand-900: #23253a;
+
+  /* Alias de rose doux (anciennement corail), pour les petits accents */
+  --color-lueur-100: #ffe3ec;
+  --color-lueur-300: #f7a8c4;
+  --color-lueur-400: #ff5599;
+  --color-lueur-500: #ff2d87;
+  --color-lueur-700: #c40f64;
+  --color-abricot: #f7a8c4;
+
+  /* Gris neutres legerement prune */
+  --color-slate-50: #f8f8fb;
+  --color-slate-100: #f1f1f6;
+  --color-slate-200: #e4e5ee;
+  --color-slate-300: #cfd0de;
+  --color-slate-400: #767891;
+  --color-slate-500: #6a6c85;
+  --color-slate-600: #505270;
+  --color-slate-700: #3b3d58;
+  --color-slate-800: #2b2d42;
+  --color-slate-900: #1e2033;
+  --color-slate-950: #14152a;
+
+  --color-ink: #23253a;
+  --color-canvas: #f8f8fb;
+
+  --shadow-doux: 0 1px 2px rgba(28, 22, 31, .05), 0 10px 28px -14px rgba(90, 16, 51, .14);
+  --shadow-eleve: 0 2px 4px rgba(28, 22, 31, .06), 0 22px 44px -18px rgba(35, 37, 58, .30);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* l'interface grandit avec l'ecran (16px jusqu'a 1280px, 20px a partir de 2200px) */
+    font-size: clamp(16px, 0.55vw + 9px, 20px);
+  }
+  /* petits telephones : un peu plus compact pour garder de la place */
+  @media (max-width: 359px) { html { font-size: 14.5px; } }
+  /* encoches et barres systeme des telephones */
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  /* ecrans tactiles : cibles de toucher confortables */
+  @media (pointer: coarse) {
+    button, a[role='tab'], [role='tab'], select, input:not([type='checkbox']):not([type='radio']) { min-height: 44px; }
+  }
+  body {
+    background-color: var(--color-canvas);
+    /* un seul halo rose tres leger en haut a gauche */
+    background-image:
+      radial-gradient(60rem 30rem at 6% -8%, rgba(255, 45, 135, .07), transparent 70%);
+    background-attachment: fixed;
+    color: var(--color-slate-800);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.025em; }
+  ::selection { background: var(--color-brand-200); color: var(--color-ink); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-slate-300) transparent; }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Animations douces du tableau de bord ---------- */
+@keyframes lumina-monter {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes lumina-flotter {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(10px, -14px) scale(1.06); }
+}
+@keyframes lumina-sonner {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(-14deg); }
+  20%, 40%      { transform: rotate(14deg); }
+}
+@keyframes lumina-reflet {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+/* Apparition en cascade : style={{ '--d': '120ms' }} pour decaler */
+.anim-entree { animation: lumina-monter .6s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: var(--d, 0ms); }
+.anim-flotte { animation: lumina-flotter 9s ease-in-out infinite; }
+.anim-flotte-lent { animation: lumina-flotter 13s ease-in-out infinite reverse; }
+.anim-sonne { animation: lumina-sonner 1.4s ease-in-out 1s 2; transform-origin: 50% 20%; }
+.anim-reflet { background-size: 200% 200%; animation: lumina-reflet 14s ease-in-out infinite alternate; }
+
+/* Les cartes se soulevent legerement au survol */
+.carte-vivante { transition: transform .25s ease, box-shadow .25s ease; }
+.carte-vivante:hover { transform: translateY(-3px); box-shadow: var(--shadow-eleve); }
+
+/* ---------- Vue d'ensemble : visage, respiration, lumiere, parcours ---------- */
+@keyframes lumina-rebond {
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(-14px) scale(1.18); }
+  55%  { transform: translateY(0) scale(.96); }
+  75%  { transform: translateY(-5px) scale(1.06); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes lumina-respirer {
+  0%, 100% { transform: scale(.72); opacity: .75; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+@keyframes lumina-tourner { to { transform: rotate(360deg); } }
+@keyframes lumina-battre {
+  0%, 100% { transform: scale(1); opacity: .9; }
+  50%      { transform: scale(1.18); opacity: 1; }
+}
+@keyframes lumina-tracer { to { stroke-dashoffset: 0; } }
+@keyframes lumina-onde {
+  0%   { transform: scale(1); opacity: .55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes lumina-page {
+  0%, 100% { transform: rotateX(0); }
+  45%      { transform: rotateX(-70deg); }
+  55%      { transform: rotateX(-70deg); }
+}
+.anim-rebond { animation: lumina-rebond .8s cubic-bezier(.3, .7, .4, 1) both; }
+.anim-respire { animation: lumina-respirer 10s ease-in-out infinite; }
+.anim-tourne { animation: lumina-tourner 40s linear infinite; transform-origin: 50% 50%; }
+.anim-bat { animation: lumina-battre 2.6s ease-in-out infinite; transform-origin: 50% 50%; }
+.anim-trace { stroke-dasharray: var(--l, 1000); stroke-dashoffset: var(--l, 1000); animation: lumina-tracer 1.8s ease-out .4s forwards; }
+.anim-onde { animation: lumina-onde 2.4s ease-out infinite; }
+.anim-page { animation: lumina-page 5s ease-in-out infinite; transform-origin: 50% 0; }
+
+/* Respect du reglage "reduire les animations" du systeme : tout s'arrete, tout reste lisible */
+@media (prefers-reduced-motion: reduce) {
+  .anim-entree, .anim-flotte, .anim-flotte-lent, .anim-sonne, .anim-reflet,
+  .anim-rebond, .anim-respire, .anim-tourne, .anim-bat, .anim-onde, .anim-page { animation: none !important; }
+  .anim-trace { animation: none !important; stroke-dashoffset: 0; }
+  .carte-vivante, .carte-vivante:hover { transition: none; transform: none; }
+}
+
+/* Ligne du parcours qui se dessine d'elle-meme */
+@keyframes lumina-ligne { to { transform: scaleX(1); } }
+.anim-ligne { transform: scaleX(0); transform-origin: left center; animation: lumina-ligne 1.6s ease-out .4s forwards; }
+[dir='rtl'] .anim-ligne { transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) { .anim-ligne { animation: none !important; transform: none; } }
+
+/* ---------- Identite visuelle ---------- */
+/* Bouton principal : degrade profond, liseret de lumiere en haut, halo rose */
+.btn-lumina {
+  background-image: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-700));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px -6px rgba(255, 45, 135, .45);
+}
+.btn-lumina:hover { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 22px -8px rgba(255, 45, 135, .55); }
+.btn-lumina:active { transform: translateY(1px); }
+
+/* Menu lateral : la lumiere vient d'en bas, comme une lampe dans une piece sombre */
+.menu-lumiere {
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(24rem 22rem at 0% 100%, rgba(255, 45, 135, .38), transparent 65%),
+    radial-gradient(20rem 16rem at 100% 0%, rgba(255, 186, 214, .16), transparent 65%);
+}
+.nav-actif {
+  background-image: linear-gradient(90deg, rgba(255, 85, 153, .65), rgba(255, 45, 135, .12));
+  box-shadow: 0 8px 20px -8px rgba(255, 45, 135, .75), inset 0 1px 0 rgba(255,255,255,.25);
+}
+[dir='rtl'] .nav-actif { background-image: linear-gradient(270deg, rgba(255, 85, 153, .65), rgba(255, 45, 135, .12)); box-shadow: 0 8px 20px -8px rgba(255, 45, 135, .75), inset 0 1px 0 rgba(255,255,255,.25); }
+
+/* Verre depoli pour les barres flottantes */
+.verre { background: rgba(255, 255, 255, .72); backdrop-filter: blur(14px) saturate(1.4); }
+
+/* Les chiffres importants prennent la police d'affichage */
+.chiffre { font-family: var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+
+/* Bandeau : grand bloc de couleur en tete de chaque page */
+.bandeau {
+  position: relative; color: #fff; isolation: isolate;
+  background-color: var(--color-brand-800);
+  background-image: linear-gradient(120deg, #23253a 0%, #353853 62%, #4a4e72 100%);
+  box-shadow: 0 20px 40px -24px rgba(35, 37, 58, .5);
+}
+
+/* Robot de l'assistant : seule la tete bouge, comme un petit salut, puis les yeux clignent */
+@keyframes lumina-salut {
+  0%, 62%, 100% { transform: rotate(0) translateY(0); }
+  68% { transform: rotate(-12deg) translateY(-3px); }
+  76% { transform: rotate(10deg) translateY(-1px); }
+  84% { transform: rotate(-7deg) translateY(-2px); }
+  92% { transform: rotate(3deg); }
+}
+@keyframes lumina-cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes lumina-antenne { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.robot-tete { animation: lumina-salut 7s ease-in-out 1.2s infinite; transform-origin: 50% 88%; }
+.robot-oeil { animation: lumina-cligne 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.robot-antenne { animation: lumina-antenne 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .robot-tete, .robot-oeil, .robot-antenne { animation: none !important; } }
+
+/* ---------- Page d'accueil (visiteuses) ---------- */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--delai, 0ms); }
+.reveal.vu { opacity: 1; transform: none; }
+@keyframes lumina-defiler { to { transform: translateX(-50%); } }
+.defile { display: flex; width: max-content; animation: lumina-defiler 38s linear infinite; }
+.defile:hover { animation-play-state: paused; }
+:dir(rtl) .defile { animation-direction: reverse; }
+@keyframes lumina-pulse-ruban { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255,45,135,0)); } 50% { transform: scale(1.06); filter: drop-shadow(0 0 22px rgba(255,45,135,.55)); } }
+.ruban-pulse { animation: lumina-pulse-ruban 4.5s ease-in-out infinite; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .defile, .ruban-pulse { animation: none; }
+}

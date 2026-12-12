@@ -135,5 +135,6 @@ public class SymptomeService {
         s.commentaire = Outils.nettoyer(r.commentaire);
         s.zoneCorporelleId = zone;
         s.sourceSaisie = r.sourceSaisie != null ? r.sourceSaisie : "manuel";
+        s.enCours = Boolean.TRUE.equals(r.enCours);
     }
 }

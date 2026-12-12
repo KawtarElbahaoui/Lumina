@@ -15,6 +15,7 @@ public class SymptomeDto {
     public String commentaire;
     public Short zoneCorporelleId;
     public String sourceSaisie;
+    public boolean enCours;
 
     public static SymptomeDto de(Symptome s) {
         SymptomeDto d = new SymptomeDto();
@@ -27,6 +28,7 @@ public class SymptomeDto {
         d.commentaire = s.commentaire;
         d.zoneCorporelleId = s.zoneCorporelleId;
         d.sourceSaisie = s.sourceSaisie;
+        d.enCours = s.enCours;
         return d;
     }
 }

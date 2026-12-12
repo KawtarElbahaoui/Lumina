@@ -3,8 +3,11 @@ package com.lumina.backend.resource;
 import com.lumina.backend.dto.LoginRequest;
 import com.lumina.backend.dto.RefreshRequest;
 import com.lumina.backend.dto.RegisterRequest;
+import com.lumina.backend.dto.RenvoiVerificationRequest;
+import com.lumina.backend.dto.VerifierEmailRequest;
 import com.lumina.backend.exception.ApiException;
 import com.lumina.backend.service.AuthService;
+import com.lumina.backend.service.CourrielService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Validator;
@@ -24,13 +27,45 @@ public class AuthResource {
     AuthService service;
 
     @Inject
+    CourrielService courriel;
+
+    @Inject
     Validator validator;
 
     @POST
     @Path("/register")
     public Response register(RegisterRequest r) {
         valider(r);
-        return Response.status(201).entity(service.inscrire(r)).build();
+        Map<String, Object> profil = service.inscrire(r);
+        // Envoi hors transaction : un serveur de courriel lent ne bloque jamais la base. Un echec n'annule pas l'inscription.
+        boolean envoye = false;
+        if (Boolean.TRUE.equals(profil.get("verificationRequise"))) {
+            String jeton = service.nouveauJetonVerification((Long) profil.get("id"));
+            envoye = courriel.envoyerVerification((String) profil.get("email"), (String) profil.get("prenom"), jeton);
+        }
+        Map<String, Object> reponse = new java.util.LinkedHashMap<>(profil);
+        reponse.put("verificationEnvoyee", envoye);
+        return Response.status(201).entity(reponse).build();
+    }
+
+    @POST
+    @Path("/verify-email")
+    public Response verifierEmail(VerifierEmailRequest r) {
+        valider(r);
+        service.verifierEmail(r.token);
+        return Response.noContent().build();
+    }
+
+    /** Renvoie toujours 204 : on ne revele pas si une adresse a un compte. */
+    @POST
+    @Path("/resend-verification")
+    public Response renvoyer(RenvoiVerificationRequest r) {
+        valider(r);
+        String[] a = service.preparerRenvoi(r.email);
+        if (a != null) {
+            courriel.envoyerVerification(a[0], a[1], a[2]);
+        }
+        return Response.noContent().build();
     }
 
     @POST

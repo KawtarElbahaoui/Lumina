@@ -32,6 +32,12 @@ public class Symptome {
     @Column(name = "zone_corporelle_id")
     public Short zoneCorporelleId;
 
+    @Column(name = "en_cours", nullable = false)
+    public boolean enCours;
+
+    @Column(name = "note_vocale_id")
+    public Long noteVocaleId;
+
     @Column(name = "source_saisie", nullable = false, length = 20)
     public String sourceSaisie = "manuel";
 }

@@ -32,6 +32,9 @@ public class AuthService {
     @Inject
     JwtService jwt;
 
+    @Inject
+    CourrielService courriel;
+
     @Transactional
     public Map<String, Object> inscrire(RegisterRequest r) {
         String email = r.email.trim().toLowerCase(Locale.ROOT);
@@ -44,6 +47,8 @@ public class AuthService {
         Patiente p = new Patiente();
         p.email = email;
         p.motDePasseHash = BCrypt.withDefaults().hashToString(12, r.motDePasse.toCharArray());
+        // Sans serveur de courriel configure (SMTP_HOST), la verification est impossible : le compte est alors actif tout de suite.
+        p.emailVerifie = !courriel.disponible();
         em.persist(p);
         em.flush();
 
@@ -54,7 +59,67 @@ public class AuthService {
         consentement(p.id, "cgu");
         consentement(p.id, "donnees_sante");
         audit(p.id, "INSCRIPTION");
-        return profil(p.id);
+        Map<String, Object> dto = new LinkedHashMap<>(profil(p.id));
+        dto.put("verificationRequise", !p.emailVerifie);
+        return dto;
+    }
+
+    private static final int VERIFICATION_HEURES = 24;
+    private static final int RENVOI_MINUTES = 2;
+
+    /** Cree un nouveau lien de verification (les anciens deviennent inutilisables) et renvoie sa valeur en clair, a envoyer par courriel. */
+    @Transactional
+    public String nouveauJetonVerification(Long patienteId) {
+        em.createNativeQuery("UPDATE token_auth SET used_at = now() WHERE patiente_id = ?1 AND type = 'verify_email' AND used_at IS NULL")
+                .setParameter(1, patienteId).executeUpdate();
+        byte[] alea = new byte[32];
+        new SecureRandom().nextBytes(alea);
+        String jeton = Base64.getUrlEncoder().withoutPadding().encodeToString(alea);
+        TokenAuth t = new TokenAuth();
+        t.patienteId = patienteId;
+        t.type = "verify_email";
+        t.tokenHash = sha256(jeton);
+        t.expiresAt = OffsetDateTime.now().plusHours(VERIFICATION_HEURES);
+        em.persist(t);
+        return jeton;
+    }
+
+    /** Confirme l'adresse e-mail grace au lien recu. Un lien ne sert qu'une fois et expire apres 24 h. */
+    @Transactional
+    public void verifierEmail(String jeton) {
+        TokenAuth t = em.createQuery("SELECT t FROM TokenAuth t WHERE t.tokenHash = :h AND t.type = 'verify_email'", TokenAuth.class)
+                .setParameter("h", sha256(jeton)).getResultStream().findFirst().orElse(null);
+        if (t == null || t.usedAt != null || t.expiresAt.isBefore(OffsetDateTime.now())) {
+            throw new ApiException(400, "Lien invalide ou expire : demandez un nouvel e-mail de confirmation");
+        }
+        int n = em.createQuery("UPDATE TokenAuth t SET t.usedAt = :now WHERE t.id = :id AND t.usedAt IS NULL")
+                .setParameter("now", OffsetDateTime.now()).setParameter("id", t.id).executeUpdate();
+        if (n != 1) {
+            throw new ApiException(400, "Lien invalide ou expire : demandez un nouvel e-mail de confirmation");
+        }
+        em.createQuery("UPDATE Patiente p SET p.emailVerifie = true WHERE p.id = :id").setParameter("id", t.patienteId).executeUpdate();
+        audit(t.patienteId, "EMAIL_VERIFIE");
+    }
+
+    /**
+     * Prepare le renvoi du lien : renvoie {email, prenom, jeton}, ou null s'il n'y a rien a envoyer
+     * (compte inconnu, deja verifie, ou dernier envoi il y a moins de 2 minutes). L'appelant repond toujours
+     * la meme chose pour ne pas reveler si une adresse a un compte.
+     */
+    @Transactional
+    public String[] preparerRenvoi(String emailBrut) {
+        Patiente p = chercher(emailBrut.trim().toLowerCase(Locale.ROOT));
+        if (p == null || !"actif".equals(p.statut) || p.emailVerifie) {
+            return null;
+        }
+        Number recents = (Number) em.createNativeQuery(
+                "SELECT count(*) FROM token_auth WHERE patiente_id = ?1 AND type = 'verify_email' AND created_at > now() - make_interval(mins => ?2)")
+                .setParameter(1, p.id).setParameter(2, RENVOI_MINUTES).getSingleResult();
+        if (recents.intValue() > 0) {
+            return null;
+        }
+        ProfilPatiente profil = em.find(ProfilPatiente.class, p.id);
+        return new String[] {p.email, profil == null ? "" : profil.prenom, nouveauJetonVerification(p.id)};
     }
 
     /** dontRollbackOn : le compteur d'echecs doit etre enregistre meme quand on refuse. */
@@ -82,6 +147,10 @@ public class AuthService {
             throw refus();
         }
         p.tentativesEchec = 0;
+        if (!p.emailVerifie) {
+            audit(p.id, "LOGIN_EMAIL_NON_VERIFIE");
+            throw new ApiException(403, "Adresse e-mail non confirmee : ouvrez le lien recu par e-mail");
+        }
         p.derniereConnexion = OffsetDateTime.now();
         audit(p.id, "LOGIN");
         return jetons(p.id);

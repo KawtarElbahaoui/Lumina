@@ -1,0 +1,2 @@
+Mettez ici vos images d'entete (jpg, png, webp), 1600 px de large environ, moins de 400 Ko chacune.
+Elles tournent toutes seules dans l'accueil de la Vue d'ensemble. Sans image, le degrade rose reste affiche.

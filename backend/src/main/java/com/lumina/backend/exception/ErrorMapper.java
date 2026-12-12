@@ -25,7 +25,14 @@ public class ErrorMapper implements ExceptionMapper<Exception> {
             message = api.getMessage();
         } else if (e instanceof WebApplicationException web) {
             status = web.getResponse().getStatus();
-            message = "Requete refusee";
+            message = switch (status) {
+                case 401 -> "Session expiree : reconnectez-vous";
+                case 403 -> "Acces refuse";
+                case 404 -> "Service introuvable : le serveur n'est pas a jour (redeployez le backend)";
+                case 405 -> "Methode non autorisee sur ce service";
+                case 415 -> "Format de donnees non pris en charge";
+                default -> "Requete refusee";
+            };
         } else if (jsonInvalide(e)) {
             status = 400;
             message = "JSON invalide (verifiez les noms de champs, les dates ISO et les types)";

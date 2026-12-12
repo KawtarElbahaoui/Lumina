@@ -44,6 +44,23 @@
             <version>0.12.6</version>
             <scope>runtime</scope>
         </dependency>
+        <!--  Phase 6 : generation du resume PDF (copie dans le .war)  -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>2.0.3</version>
+        </dependency>
+        <!-- Phase 8 : notifications push (Web Push + VAPID). Telechargees par Maven au premier build. -->
+        <dependency>
+            <groupId>nl.martijndwars</groupId>
+            <artifactId>web-push</artifactId>
+            <version>5.1.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.70</version>
+        </dependency>
     </dependencies>
     <build>
         <!--  Le fichier produit s'appellera target/lumina.war  -->
