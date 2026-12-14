@@ -1,0 +1,7 @@
+# Configuration de WildFly dans l'image Docker (executee a la construction).
+# Les valeurs viennent des variables d'environnement DB_URL, DB_USER, DB_PASSWORD.
+embed-server --server-config=standalone.xml --std-out=echo
+module add --name=org.postgresql --resources=/tmp/postgresql.jar --dependencies=javax.api,jakarta.transaction.api
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql, driver-module-name=org.postgresql, driver-class-name=org.postgresql.Driver)
+data-source add --name=LuminaDS --jndi-name=java:jboss/datasources/LuminaDS --driver-name=postgresql --connection-url=${env.DB_URL} --user-name=${env.DB_USER} --password=${env.DB_PASSWORD} --min-pool-size=1 --max-pool-size=5
+stop-embedded-server
